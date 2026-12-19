@@ -215,6 +215,28 @@ def _seed_user(session, email: str) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Demo user seeding (app startup)
+# ---------------------------------------------------------------------------
+
+
+class TestDemoUser:
+    def test_seeding_demo_user_keeps_id_sequence_ahead(self, engine_and_schema):
+        """Inserting the demo user with an explicit id=1 must not leave the
+        users id sequence behind, or the next new user collides with id=1."""
+        from fitgraph.api.main import _ensure_demo_user  # noqa: PLC0415
+
+        _ensure_demo_user()
+
+        with engine_and_schema.connect() as conn:
+            max_id = conn.execute(text("SELECT MAX(id) FROM users")).scalar_one()
+            last_value, is_called = conn.execute(
+                text("SELECT last_value, is_called FROM users_id_seq")
+            ).one()
+        next_id = last_value + 1 if is_called else last_value
+        assert next_id > max_id
+
+
+# ---------------------------------------------------------------------------
 # /healthz
 # ---------------------------------------------------------------------------
 

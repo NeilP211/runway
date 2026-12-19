@@ -45,6 +45,8 @@ def get_p99_latency_ms() -> float | None:
 
 def _ensure_demo_user() -> None:
     """Upsert the demo user (id=1) so the frontend's DEMO_USER_ID=1 is always valid."""
+    from sqlalchemy import text  # noqa: PLC0415
+
     from fitgraph.db.models import User  # noqa: PLC0415
 
     try:
@@ -56,18 +58,25 @@ def _ensure_demo_user() -> None:
             if existing is None:
                 # Use INSERT ... ON CONFLICT DO NOTHING via raw SQL to avoid
                 # autoincrement sequence skipping when we specify id explicitly.
-                from sqlalchemy import text  # noqa: PLC0415
-
                 session.execute(
                     text(
                         "INSERT INTO users (id, email) VALUES (1, 'demo@fitgraph.local')"
                         " ON CONFLICT DO NOTHING"
                     )
                 )
-                session.commit()
                 logger.info("Seeded demo user id=1")
             else:
                 logger.debug("Demo user id=1 already exists")
+            # An explicit id does not advance the users id sequence, so sync it;
+            # otherwise the next user created through the ORM also gets id=1 and
+            # fails with a duplicate key.
+            session.execute(
+                text(
+                    "SELECT setval(pg_get_serial_sequence('users', 'id'),"
+                    " (SELECT MAX(id) FROM users))"
+                )
+            )
+            session.commit()
         except Exception as exc:  # noqa: BLE001
             session.rollback()
             logger.warning("Could not seed demo user: %s", exc)
