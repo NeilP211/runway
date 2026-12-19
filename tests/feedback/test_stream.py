@@ -234,6 +234,35 @@ class TestConsumeBatch:
 
         redis_client.delete(stream)
 
+    def test_consume_batch_keeps_earlier_ratings_when_one_fails(self, redis_client, db_session):
+        """A rating that fails to persist (unknown user) must not discard the
+        ratings already persisted in the same batch: every message is ACKed,
+        so anything rolled back here is lost for good."""
+        from fitgraph.feedback.stream import (  # noqa: PLC0415
+            consume_batch,
+            publish_rating,
+        )
+
+        stream = _unique_stream()
+        publish_rating(
+            redis_client,
+            _make_event(user_id=None, query_item_id="keep_q", suggested_item_id="keep_s"),
+            stream=stream,
+        )
+        publish_rating(
+            redis_client,
+            _make_event(user_id=2_000_000_000, query_item_id="fk_q", suggested_item_id="fk_s"),
+            stream=stream,
+        )
+
+        n = consume_batch(redis_client, db_session, count=10, stream=stream)
+        assert n == 2
+
+        kept = db_session.query(Rating).filter(Rating.query_item_id == "keep_q").count()
+        assert kept == 1
+
+        redis_client.delete(stream)
+
     def test_consume_batch_does_not_double_consume(self, redis_client, db_session):
         """Messages are ACKed after consume; a second call returns 0."""
         from fitgraph.feedback.stream import (  # noqa: PLC0415

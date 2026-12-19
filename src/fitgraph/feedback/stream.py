@@ -225,12 +225,13 @@ def _process_messages(
         for msg_id, fields in messages:
             rating_obj = _parse_rating(fields)
             if rating_obj is not None:
+                # SAVEPOINT per message: a failed insert rolls back only itself,
+                # not the ratings already persisted (and ACKed) in this batch.
                 try:
-                    session.add(rating_obj)
-                    session.flush()
+                    with session.begin_nested():
+                        session.add(rating_obj)
                 except Exception as exc:
                     logger.warning("Failed to persist rating from message %s: %s", msg_id, exc)
-                    session.rollback()
             redis_client.xack(stream, FEEDBACK_GROUP, msg_id)
             processed += 1
     return processed
