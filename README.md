@@ -37,7 +37,7 @@ Evaluated **inductively** and **leakage-free** on the full Polyvore Outfits disj
 | Recall@30 | 0.0095 | Ranking one held-out item against all 152,785 catalog items |
 | Recall@50 | 0.0161 | ~13 to 49x random baseline |
 | API latency (P99) | ~2 ms | Compatibility/retrieval path, measured locally |
-| Test suite | 226 passing | pytest + ruff clean, plus vitest on the frontend reducer |
+| Test suite | 228 passing | pytest + ruff clean, plus vitest on the frontend reducer |
 
 **Dataset:** Polyvore Outfits (`disjoint` split): 152,785 items embedded, 35,140 outfits (train 16,995 / valid 3,000 / test 15,145).
 
@@ -168,7 +168,7 @@ The Python package is `fitgraph` (the project's working name); the product is br
 
 ## Quickstart
 
-Requirements: Python 3.12+, Docker, Node.js 18+, a [Kaggle API token](https://www.kaggle.com/docs/api).
+Requirements: Python 3.12+, Docker, Node.js 20.9+, a [Kaggle API token](https://www.kaggle.com/docs/api).
 
 ```bash
 # 1. Start Postgres (pgvector) and Redis
