@@ -226,7 +226,9 @@ class ModelService:
         sid = torch.tensor([space_id], dtype=torch.long, device=self._device)
         with torch.no_grad():
             s = self._scorer.score_pairs(ta, tb, sid)
-        return float(s.item())
+        # float32 rounding can push the cosine of near-identical vectors just
+        # past 1, so clamp to the documented [-1, 1] range.
+        return float(s.clamp(-1.0, 1.0).item())
 
     def suggest(
         self,
