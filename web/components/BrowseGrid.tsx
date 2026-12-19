@@ -138,10 +138,18 @@ export default function BrowseGrid({ category }: BrowseGridProps) {
     .replace(/_/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
-  // Reset filters + load facets when the category changes.
-  useEffect(() => {
+  // Reset filters when the category changes. Adjusting state during render
+  // (not in an effect) keeps the items fetch below from first firing with the
+  // previous category's color/brand.
+  const [prevCategory, setPrevCategory] = useState(category);
+  if (category !== prevCategory) {
+    setPrevCategory(category);
     setColor(null);
     setBrand(null);
+  }
+
+  // Load facets when the category changes.
+  useEffect(() => {
     let cancelled = false;
     getCatalogFacets(category)
       .then((f) => {
