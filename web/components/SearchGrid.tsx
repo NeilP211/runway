@@ -16,9 +16,16 @@ type State =
 export default function SearchGrid({ query }: { query: string }) {
   const [state, setState] = useState<State>({ status: "loading" });
 
+  // Back to the loading state when the query changes. Adjusting state during
+  // render (not in the effect) avoids an extra render with stale results.
+  const [prevQuery, setPrevQuery] = useState(query);
+  if (query !== prevQuery) {
+    setPrevQuery(query);
+    setState({ status: "loading" });
+  }
+
   useEffect(() => {
     let cancelled = false;
-    setState({ status: "loading" });
     searchCatalog(query, 36)
       .then((resp) => {
         if (!cancelled) setState({ status: "loaded", items: resp.items });
