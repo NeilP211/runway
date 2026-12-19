@@ -14,18 +14,18 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from fitgraph.api.schemas import (
+    CatalogFacetsResponse,
     CatalogItem,
     CatalogItemOut,
-    CatalogFacetsResponse,
     CatalogItemsResponse,
     CatalogSearchResponse,
-    FacetValue,
     CategoryCount,
     CategoryListResponse,
     CompatibilityRequest,
     CompatibilityResponse,
     CreateOutfitRequest,
     DeleteOutfitResponse,
+    FacetValue,
     FeedbackRequest,
     FeedbackResponse,
     HealthResponse,

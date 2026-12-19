@@ -83,8 +83,12 @@ def main() -> None:
     with engine.begin() as conn:
         conn.execute(text("ALTER TABLE items ADD COLUMN IF NOT EXISTS color text"))
         conn.execute(text("ALTER TABLE items ADD COLUMN IF NOT EXISTS brand text"))
-        conn.execute(text("CREATE INDEX IF NOT EXISTS items_color_idx ON items (semantic_category, color)"))
-        conn.execute(text("CREATE INDEX IF NOT EXISTS items_brand_idx ON items (semantic_category, brand)"))
+        conn.execute(text(
+            "CREATE INDEX IF NOT EXISTS items_color_idx ON items (semantic_category, color)"
+        ))
+        conn.execute(text(
+            "CREATE INDEX IF NOT EXISTS items_brand_idx ON items (semantic_category, brand)"
+        ))
 
     with engine.connect() as conn:
         rows = conn.execute(text("SELECT id, title, image_path FROM items")).fetchall()
@@ -117,7 +121,10 @@ def main() -> None:
 
     with engine.connect() as conn:
         dist = conn.execute(
-            text("SELECT color, count(*) FROM items WHERE color IS NOT NULL GROUP BY color ORDER BY count(*) DESC")
+            text(
+                "SELECT color, count(*) FROM items WHERE color IS NOT NULL"
+                " GROUP BY color ORDER BY count(*) DESC"
+            )
         ).fetchall()
     print(f"done in {time.time() - t0:.0f}s. color distribution:", flush=True)
     for c, n in dist:
