@@ -22,10 +22,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  experimental: {
-    // Enables React ViewTransition component + transitionTypes on <Link>
-    viewTransition: true,
-  },
 };
 
 export default nextConfig;

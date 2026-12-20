@@ -5,8 +5,8 @@
  *
  * Uses Framer Motion for a gentle fade-slide entrance on each route.
  * The ViewTransition shared-element morph (catalog card → builder seed)
- * is handled separately via `view-transition-name` on the images + the
- * experimental.viewTransition Next.js config flag.
+ * is handled separately via `view-transition-name` on the images (built
+ * into the App Router since Next.js 16.3, no config flag needed).
  *
  * Reduced-motion: wraps in a plain div (no animation).
  */
