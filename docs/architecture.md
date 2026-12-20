@@ -297,7 +297,7 @@ The schema (`src/fitgraph/db/schema.sql`) includes:
 - `users` — user accounts.
 - `items` — catalog items with a `tsvector` tag column and a GIN index for
   full-text search.
-- `item_embeddings` — a `vector(256)` column backed by an `ivfflat` index for
+- `item_embeddings` — a `vector(256)` column backed by an `hnsw` index for
   approximate nearest-neighbour search via pgvector.
 - `outfits`, `outfit_items` — saved outfit history with join table.
 - `ratings` — user feedback (thumbs up/down) linked to items and model versions.
@@ -307,7 +307,7 @@ Non-trivial queries (`src/fitgraph/db/queries.py`) include outfit-history joins,
 full-text tag search, and rating-volume aggregates used by the retrain trigger.
 
 The pgvector retrieval client (`src/fitgraph/retrieval/pgvector_store.py`) uses
-cosine distance (`<=>` operator) with an IVFFlat index and supports batch
+cosine distance (`<=>` operator) with an HNSW index and supports batch
 upsert.
 
 ### Redis Streams feedback

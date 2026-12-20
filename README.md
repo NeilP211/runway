@@ -96,7 +96,7 @@ Polyvore Outfits (Kaggle API)
   ▼                                                 ▼
 scripts/seed_catalog.py                   models/hgat.py embed_features(x)
 Export 256-d embeddings to pgvector       Inductive path: MLP encoder only,
-IVFFlat cosine index                      no graph needed at serve time
+HNSW cosine index                         no graph needed at serve time
         │                                           │
         └──────────────────────┬────────────────────┘
                                │
@@ -154,7 +154,7 @@ See [`docs/architecture.md`](docs/architecture.md) for deep coverage of model in
 | Text encoder | sentence-transformers (MiniLM-L6-v2) |
 | Color extraction | Pillow + NumPy (HSV palette classification over product images) |
 | Inference API | FastAPI, uvicorn |
-| Vector search | Postgres + pgvector (IVFFlat cosine index) |
+| Vector search | Postgres + pgvector (HNSW cosine index) |
 | Feedback loop | Redis Streams (XADD / XREADGROUP / XACK) |
 | ORM / queries | SQLAlchemy 2, psycopg3 |
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind v4, Framer Motion |
@@ -236,7 +236,7 @@ runway/  (package: fitgraph)
 │   │   └── type_aware.py   TypeAwareScorer: 67 learned type-pair subspaces
 │   ├── training/           InfoNCE loss, hard-negative mining, train loop, versioning
 │   ├── eval/               AUC, FITB accuracy, Recall@K, qualitative grid renderer
-│   ├── retrieval/          pgvector ANN client (cosine IVFFlat)
+│   ├── retrieval/          pgvector ANN client (cosine HNSW)
 │   ├── db/                 schema.sql, SQLAlchemy query layer (joins, FTS, facets)
 │   ├── feedback/           Redis Streams producer/consumer, retrain trigger
 │   └── api/                FastAPI routes, request/response schemas, ModelService
