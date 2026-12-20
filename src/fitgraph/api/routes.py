@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import logging
 from datetime import UTC, datetime
 from pathlib import Path
@@ -11,7 +12,7 @@ import numpy as np
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse
 from sqlalchemy.exc import OperationalError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from fitgraph.api.schemas import (
     CatalogFacetsResponse,
@@ -56,12 +57,16 @@ router = APIRouter()
 # ---------------------------------------------------------------------------
 
 
+@functools.cache
+def _session_factory() -> sessionmaker[Session]:
+    """Build the engine (and its connection pool) once, on first use."""
+    return get_session(get_engine())
+
+
 def _get_db() -> Session:  # type: ignore[return]
     """Yield a database session; close it afterwards."""
     try:
-        engine = get_engine()
-        factory = get_session(engine)
-        session: Session = factory()
+        session: Session = _session_factory()()
         try:
             yield session
             session.commit()

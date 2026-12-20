@@ -803,3 +803,33 @@ class TestImages:
         resp = client.get(f"/images/{item_id}")
         assert resp.status_code == 200
         assert resp.headers["content-type"].startswith("image/jpeg")
+
+
+# ---------------------------------------------------------------------------
+# DB session dependency: one engine (and pool) shared across requests
+# ---------------------------------------------------------------------------
+
+
+def test_get_db_reuses_one_engine_across_requests(monkeypatch):
+    """Each request must not build a new engine, or every request leaks a pool."""
+    from sqlalchemy import create_engine  # noqa: PLC0415
+
+    import fitgraph.api.routes as routes_module  # noqa: PLC0415
+
+    created = []
+
+    def _fake_get_engine():
+        eng = create_engine("sqlite://")
+        created.append(eng)
+        return eng
+
+    monkeypatch.setattr(routes_module, "get_engine", _fake_get_engine)
+    routes_module._session_factory.cache_clear()
+    try:
+        for _ in range(3):
+            gen = routes_module._get_db()
+            next(gen)
+            gen.close()
+        assert len(created) == 1
+    finally:
+        routes_module._session_factory.cache_clear()
